@@ -1433,6 +1433,26 @@ add name=SpeedTest target="157.119.185.0/24,182.79.164.0/24,182.79.223.0/24,182.
 <li>add comment=FNA distance=1 dst-address=123.253.66.0/26/26 gateway=192.168.41.25 </li>
 <li>add comment=FNA distance=1 dst-address=103.242.218.0/26 gateway=192.168.41.25   </li>
 </ul>
+
+
+<p class="x">MK Router Log Enable</p>
+<ul class="y">
+
+    <pre>
+
+        /system logging print
+
+/system logging set 0 disabled=no action=memory
+/system logging set 1 disabled=no action=memory
+/system logging set 2 disabled=no action=memory
+/system logging set 3 disabled=no action=echo
+
+/system logging action set memory memory-lines=1000
+
+    </pre>
+
+</ul>
+
 <p class="x">Normal MK Router Configaration </p>
 <ol class="z">
     <li>LAN এন্ড WAN  পোর্ট ডিক্লিয়ার করতে হবে।   </li>
