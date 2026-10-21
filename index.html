@@ -1434,6 +1434,173 @@ add name=SpeedTest target="157.119.185.0/24,182.79.164.0/24,182.79.223.0/24,182.
 <li>add comment=FNA distance=1 dst-address=103.242.218.0/26 gateway=192.168.41.25   </li>
 </ul>
 
+<p class="x">MK route CMD</p>
+<ul class="y">
+    <pre>
+MikroTik-এ ISP-level কাজ করেন, Route-related সবচেয়ে গুরুত্বপূর্ণ CLI commands RouterOS v7 ধরে সাজিয়ে দিচ্ছি। এগুলো troubleshooting-এর সময় সবচেয়ে বেশি কাজে লাগবে। 🔥
+1. Route দেখার Basic Commands
+/ip/route/print
+
+সব IPv4 route।
+/ip/route/print detail
+
+Route-এর বিস্তারিত information।
+/ip/route/print terse
+
+Compact format।
+2. নির্দিষ্ট Destination-এর Route খোঁজা ⭐
+/ip/route/print where dst-address=0.0.0.0/0
+
+Default route।
+/ip/route/print where dst-address=192.168.170.32/32
+
+নির্দিষ্ট prefix।
+সবচেয়ে গুরুত্বপূর্ণ
+/ip/route/check 8.8.8.8
+
+এটা দেখাবে:
+status
+interface
+nexthop
+
+অর্থাৎ এই destination-এ packet কোন পথ দিয়ে যাবে।
+3. কোন Route Active সেটা বোঝা
+A = Active
+D = Dynamic
+S = Static
+B = BGP
+O = OSPF
+C = Connected
+
+যেমন:
+/ip/route/print
+
+যদি দেখেন:
+DAc
+
+তাহলে Dynamic + Active + Connected।
+4. নির্দিষ্ট IP-এর জন্য Best Route ⭐⭐⭐
+/ip/route/check 103.109.56.25
+
+এটা route troubleshooting-এর জন্য খুব useful।
+
+উদাহরণ:
+status: ok
+interface: INT_V71
+nexthop: 172.16.16.253
+
+মানে 103.109.56.25-এর traffic INT_V71 interface দিয়ে 172.16.16.253 next-hop-এ যাবে।
+5. BGP Route দেখা
+RouterOS v7:
+/routing/route/print where protocol=bgp
+
+BGP routes।
+/routing/route/print detail where protocol=bgp
+
+BGP route-এর বিস্তারিত।
+নির্দিষ্ট prefix
+/routing/route/print detail where dst-address=103.109.56.0/24
+
+এখানে দেখতে পারবেন:
+- BGP peer
+- gateway
+- AS Path
+- distance
+- scope
+- routing-table
+- active/inactive status
+6. কোন BGP Prefix Received হয়েছে ⭐
+/routing/route/print where protocol=bgp
+
+আর routing table অনুযায়ী:
+/routing/route/print detail where routing-table=main
+
+7. BGP Session Check
+/routing/bgp/session/print
+
+Detailed:
+/routing/bgp/session/print detail
+
+State = established হলে BGP session UP।
+8. কোন Prefix Advertise করছি ⭐⭐⭐
+BGP session:
+/routing/bgp/session/print detail
+
+এখানে output/advertised information সম্পর্কিত counters দেখা যাবে।
+
+আর routing filter থাকলে:
+/routing/filter/rule/print
+
+9. Routing Filter দেখা
+/routing/filter/rule/print
+
+Detailed:
+/routing/filter/rule/print detail
+
+নির্দিষ্ট chain:
+/routing/filter/rule/print where chain=Out-Filter
+
+10. Routing Table দেখা
+/routing/table/print
+
+তারপর নির্দিষ্ট table:
+/routing/route/print where routing-table=main
+
+যদি custom table থাকে:
+/routing/route/print where routing-table=to-INT
+
+11. Route Search করার জন্য find ⭐
+আপনি যেটা আগে জানতে চেয়েছিলেন:
+/ip/route/find where dst-address=192.168.170.32/32
+
+তারপর ID দিয়ে:
+/ip/route/print detail where .id=*5A
+
+Text match:
+/ip/route/print where dst-address~"192.168.170"
+
+12. Route-এর Gateway Test
+/ping 172.16.16.253
+
+Interface specify:
+/ping 172.16.16.253 interface=INT_V71
+
+13. Route Troubleshooting-এর আমার Recommended Sequence 🔥
+কোনো destination unreachable হলে আমি সাধারণত এই order-এ check করব:
+/ip/route/check <DESTINATION-IP>
+
+তারপর:
+/ip/route/print detail where dst-address=<PREFIX>
+
+তারপর BGP হলে:
+/routing/route/print detail where dst-address=<PREFIX>
+
+তারপর:
+/routing/bgp/session/print detail
+
+শেষে:
+/routing/filter/rule/print
+
+সবচেয়ে বেশি মনে রাখবেন
+Route আছে কিনা
+      ↓
+Route Active কিনা
+      ↓
+Best Path কোনটা
+      ↓
+Gateway/Nexthop কে
+      ↓
+কোন Interface
+      ↓
+BGP হলে কোন Peer
+      ↓
+Filter route-টা Accept/Reject করছে কিনা
+
+এটাই MikroTik route troubleshooting-এর core workflow।
+
+    </pre>
+</ul>
+
 
 <p class="x">MK Router Log Enable</p>
 <ul class="y">
