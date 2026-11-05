@@ -4014,3 +4014,217 @@ function fallback(text,done){
 </script>
 </body>
 </html>
+
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows CMD Color & Ping Monitoring Notes</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121d30;
+      --panel-2: #17243a;
+      --text: #e8eef8;
+      --muted: #a9b8cc;
+      --accent: #43d9a3;
+      --line: #293a54;
+      --code: #080d16;
+      --yellow: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background: radial-gradient(circle at top right, #17304a 0, var(--bg) 42%);
+      color: var(--text);
+      font-family: "Segoe UI", "Noto Sans Bengali", Arial, sans-serif;
+      line-height: 1.65;
+    }
+    .container { max-width: 920px; margin: auto; }
+    header {
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #14263b, #101a2b);
+      margin-bottom: 20px;
+    }
+    .eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 1.5px; }
+    h1 { margin: 8px 0; font-size: clamp(25px, 5vw, 36px); line-height: 1.25; }
+    h2 { font-size: 21px; margin: 0 0 14px; }
+    p { color: var(--muted); margin: 8px 0; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    .code-wrap {
+      position: relative;
+      margin-top: 12px;
+      background: var(--code);
+      border: 1px solid #26364e;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    pre {
+      margin: 0;
+      padding: 17px;
+      overflow-x: auto;
+      color: #b9f6d8;
+      font: 14px/1.7 Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    button.copy {
+      border: 1px solid #3c536f;
+      color: var(--text);
+      background: #1b2b42;
+      border-radius: 8px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    button.copy:hover { border-color: var(--accent); }
+    .copy-row { display: flex; justify-content: flex-end; padding: 8px 10px 0; }
+    .formula {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #0a1421;
+      color: var(--yellow);
+      font: 600 15px Consolas, monospace;
+      margin: 5px 0 10px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--accent); background: #101a2a; }
+    td:first-child { font: bold 15px Consolas, monospace; color: var(--yellow); width: 75px; }
+    tr:last-child td { border-bottom: 0; }
+    .tip {
+      border-left: 4px solid var(--accent);
+      background: #102a29;
+      padding: 12px 15px;
+      border-radius: 8px;
+      color: #d6f7e9;
+      margin-top: 14px;
+    }
+    .small { font-size: 13px; color: var(--muted); }
+    footer { text-align: center; margin-top: 28px; color: #8294ad; font-size: 12px; }
+    @media (max-width: 560px) {
+      body { padding: 14px 10px 30px; }
+      header, .card { padding: 17px; }
+      th, td { padding: 8px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">WINDOWS CMD • QUICK REFERENCE</div>
+      <h1>CMD Color & Continuous Ping Monitoring</h1>
+      <p>Windows Command Prompt-এর color পরিবর্তন এবং একাধিক destination-এ continuous ping চালানোর ছোট্ট নোট।</p>
+    </header>
+
+    <section class="card">
+      <h2>1. CMD Color Command</h2>
+      <p>CMD-এর Background এবং Text Color পরিবর্তনের syntax:</p>
+      <div class="formula">color [Background][Text]</div>
+      <p>প্রথম অক্ষর = Background Color, দ্বিতীয় অক্ষর = Text Color।</p>
+      <p>উদাহরণ: <strong>/t:0a</strong> অর্থ Black Background + Light Green Text।</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Color Code List</h2>
+      <table>
+        <thead><tr><th>Code</th><th>Color</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>Black</td></tr>
+          <tr><td>1</td><td>Blue</td></tr>
+          <tr><td>2</td><td>Green</td></tr>
+          <tr><td>3</td><td>Aqua</td></tr>
+          <tr><td>4</td><td>Red</td></tr>
+          <tr><td>5</td><td>Purple</td></tr>
+          <tr><td>6</td><td>Yellow</td></tr>
+          <tr><td>7</td><td>White</td></tr>
+          <tr><td>8</td><td>Gray</td></tr>
+          <tr><td>9</td><td>Light Blue</td></tr>
+          <tr><td>A</td><td>Light Green</td></tr>
+          <tr><td>B</td><td>Light Aqua</td></tr>
+          <tr><td>C</td><td>Light Red</td></tr>
+          <tr><td>D</td><td>Light Purple</td></tr>
+          <tr><td>E</td><td>Light Yellow</td></tr>
+          <tr><td>F</td><td>Bright White</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Useful Color Combinations</h2>
+      <table>
+        <thead><tr><th>Option</th><th>Background</th><th>Text</th></tr></thead>
+        <tbody>
+          <tr><td>0f</td><td>Black</td><td>Bright White</td></tr>
+          <tr><td>1f</td><td>Blue</td><td>Bright White</td></tr>
+          <tr><td>2f</td><td>Green</td><td>Bright White</td></tr>
+          <tr><td>4f</td><td>Red</td><td>Bright White</td></tr>
+          <tr><td>0a</td><td>Black</td><td>Light Green</td></tr>
+          <tr><td>0b</td><td>Black</td><td>Light Aqua</td></tr>
+          <tr><td>0e</td><td>Black</td><td>Light Yellow</td></tr>
+          <tr><td>f0</td><td>Bright White</td><td>Black</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">NOC Monitoring-এর জন্য Black Background + Light Green Text (<strong>0a</strong>) দেখতে পরিষ্কার এবং সহজে চোখে পড়ে।</div>
+    </section>
+
+    <section class="card">
+      <h2>4. Continuous Ping Command</h2>
+      <p>নতুন CMD window খুলে Google DNS-এ continuous ping চালাতে:</p>
+      <div class="code-wrap">
+        <div class="copy-row"><button class="copy" onclick="copyCode(this)">Copy command</button></div>
+        <pre>start "Google Ping" cmd /t:0a /k ping 8.8.8.8 -t</pre>
+      </div>
+      <p class="small">Cloudflare DNS-এর জন্য IP পরিবর্তন করে 1.1.1.1 ব্যবহার করুন।</p>
+      <div class="code-wrap">
+        <div class="copy-row"><button class="copy" onclick="copyCode(this)">Copy command</button></div>
+        <pre>start "Cloudflare Ping" cmd /t:0b /k ping 1.1.1.1 -t</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Command Breakdown</h2>
+      <table>
+        <thead><tr><th>Part</th><th>কাজ</th></tr></thead>
+        <tbody>
+          <tr><td>start</td><td>নতুন CMD window চালু করে</td></tr>
+          <tr><td>"Google Ping"</td><td>CMD window-এর title নির্ধারণ করে</td></tr>
+          <tr><td>cmd</td><td>Command Prompt চালু করে</td></tr>
+          <tr><td>/t:0a</td><td>Black Background + Light Green Text সেট করে</td></tr>
+          <tr><td>/k</td><td>Command চালানোর পর CMD window খোলা রাখে</td></tr>
+          <tr><td>ping 8.8.8.8 -t</td><td>8.8.8.8-এ অনবরত ping পাঠায়</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><strong>Ping বন্ধ করতে:</strong> CMD window-তে <kbd>Ctrl</kbd> + <kbd>C</kbd> চাপুন।</div>
+    </section>
+
+    <footer>Windows CMD Quick Notes • Personal NOC Reference</footer>
+  </main>
+
+  <script>
+    function copyCode(button) {
+      const code = button.closest('.code-wrap').querySelector('pre').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const oldText = button.innerText;
+        button.innerText = 'Copied!';
+        setTimeout(() => button.innerText = oldText, 1300);
+      }).catch(() => {
+        button.innerText = 'Copy failed';
+      });
+    }
+  </script>
+</body>
+</html>
