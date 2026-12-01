@@ -998,6 +998,15 @@ switchport mode dot1q-tunnel-uplink
          <ul class="y">
             <li>/system reset-configuration no-defaults=yes skip-backup=yes</li>
          </ul>
+
+         <p class="x"> Mikrotik Router distance change by bgp filter</p>
+         <ul class="y">
+            <pre>
+               
+                Name = Backup-Link
+                set distance 21; accept; 
+            </pre>
+         </ul>
          <p class="x">DHCP Configaration</p>
          <ul class="y">
          
