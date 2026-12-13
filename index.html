@@ -830,12 +830,22 @@ MA5683T(config)#save</pre></div></section>
 <ul class="y">add disabled=no interface=ether1 user=me password=123 \</ul>
 <ul class="y">add-default-route=yes use-peer-dns=yes</ul>
 
-<li>get Active user in mikrotik router</li>
-<ul class="y">/ppp active print where name~"^jno_"</ul>
-
 <li>NAT Configuration</li>
 <ul class="y"></ul>/ip firewall nat</ul>
 <div class="cmd"><button type="button">কপি</button><pre>add chain=srcnat out-interface=ether1 action=masquerade</pre></div>
+
+
+<h2 class="x">Getting Active user list by cmd in Mikrotik router</h2>
+<ul class="y">
+<li>Getting Active user list by cmd in Mikrotik router</li>
+<ul class="y">/ppp active print where name~"^jno_"</ul>
+
+
+
+
+
+
+
 <h2 class="x">Port Forwarding</h2>
 <ul class="y">
 <li>Port Forwarding</li>
