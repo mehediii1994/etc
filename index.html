@@ -829,6 +829,10 @@ MA5683T(config)#save</pre></div></section>
 <ul class="y">/interface pppoe-client</ul>
 <ul class="y">add disabled=no interface=ether1 user=me password=123 \</ul>
 <ul class="y">add-default-route=yes use-peer-dns=yes</ul>
+
+<li>get Active user in mikrotik router</li>
+<ul class="y">/ppp active print where name~"^jno_"</ul>
+
 <li>NAT Configuration</li>
 <ul class="y"></ul>/ip firewall nat</ul>
 <div class="cmd"><button type="button">কপি</button><pre>add chain=srcnat out-interface=ether1 action=masquerade</pre></div>
