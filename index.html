@@ -4241,3 +4241,134 @@ function fallback(text,done){
   </script>
 </body>
 </html>
+
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MikroTik Log Monitoring — NOC Notes</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#627087;--accent:#1769aa;--line:#e2e8f0;--code:#101827;--green:#087f5b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","SolaimanLipi","Segoe UI",sans-serif;line-height:1.7}
+header{background:linear-gradient(120deg,#102a43,#1769aa);color:white;padding:38px 20px}
+.wrap{max-width:980px;margin:auto;padding:0 18px}
+header h1{margin:0 0 8px;font-size:clamp(25px,4vw,36px)}
+header p{margin:0;color:#dceeff}
+main{padding:24px 0 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 4px 16px #1720330a}
+h2{font-size:21px;margin:0 0 12px;color:#123d60}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:8px 0}
+.note{border-left:4px solid #e0a126;background:#fff8e7;padding:12px 15px;border-radius:7px;margin-top:12px}
+.tip{border-left:4px solid var(--green);background:#eaf8f2;padding:12px 15px;border-radius:7px;margin-top:12px}
+code{font-family:Consolas,"Courier New",monospace}
+pre{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#e7edf7;padding:15px 16px;border-radius:9px;margin:9px 0 14px;font-size:14px;line-height:1.6}
+button.copy{float:right;border:1px solid #cbd5e1;background:#fff;color:#243247;border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px}
+button.copy:hover{background:#edf5fc}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f5fa}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:600px){.card{padding:16px}th,td{padding:8px;font-size:14px}}
+@media print{body{background:white}.card{box-shadow:none;break-inside:avoid}button.copy{display:none}header{background:#17466b!important;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>📡 MikroTik Log Monitoring & Troubleshooting</h1>
+  <p>ISP / NOC Engineer-এর জন্য দ্রুত রেফারেন্স নোট</p>
+ </div>
+</header>
+<main class="wrap">
+ <section class="card">
+  <h2>১. MikroTik Log দেখার সাধারণ কমান্ড</h2>
+  <table>
+   <thead><tr><th>কমান্ড</th><th>কাজ</th></tr></thead>
+   <tbody>
+    <tr><td><code>/log print</code></td><td>Router-এর Log দেখা</td></tr>
+    <tr><td><code>/system logging print</code></td><td>কোন কোন Logging Rule চালু আছে দেখা</td></tr>
+    <tr><td><code>/system logging action print</code></td><td>Log কোন Action/Target-এ যাচ্ছে দেখা</td></tr>
+    <tr><td><code>/system clock print</code></td><td>Router-এর সময় ও তারিখ দেখা</td></tr>
+   </tbody>
+  </table>
+ </section>
+
+ <section class="card">
+  <h2>২. Memory-তে বেশি Log সংরক্ষণ</h2>
+  <p>Memory Log-এর ধারণক্ষমতা বাড়ানোর কমান্ড:</p>
+  <pre><code>/system logging action set memory memory-lines=1000</code><button class="copy" onclick="copyCode(this)">কপি</button></pre>
+  <div class="note">মনে রাখবে: এটি Router-এর RAM-এ Log রাখে। Router reboot হলে Memory Log সাধারণত মুছে যায়। দীর্ঘমেয়াদি সংরক্ষণের জন্য Remote Syslog ব্যবহার করা ভালো।</div>
+ </section>
+
+ <section class="card">
+  <h2>৩. Error, Warning ও Critical Log Enable</h2>
+  <pre><code>/system logging add topics=error action=memory
+/system logging add topics=warning action=memory
+/system logging add topics=critical action=memory</code><button class="copy" onclick="copyCode(this)">কপি</button></pre>
+  <p>এই Rule-গুলো সংশ্লিষ্ট Severity-এর Log Memory-তে পাঠায়। আগে থেকে একই Rule থাকলে Duplicate Rule তৈরি হচ্ছে কি না দেখে নেবে।</p>
+ </section>
+
+ <section class="card">
+  <h2>৪. PPP / PPPoE Authentication Failure খোঁজা</h2>
+  <p>PPP-সম্পর্কিত Log ফিল্টার:</p>
+  <pre><code>/log print where topics~"ppp"</code><button class="copy" onclick="copyCode(this)">কপি</button></pre>
+  <p>Authentication failure Message খোঁজা:</p>
+  <pre><code>/log print where message~"authentication failed"</code><button class="copy" onclick="copyCode(this)">কপি</button></pre>
+  <p>নির্দিষ্ট Username বা Keyword দিয়ে খোঁজা:</p>
+  <pre><code>/log print where message~"jam@1195"</code><button class="copy" onclick="copyCode(this)">কপি</button></pre>
+  <div class="tip">উদাহরণে <code>jam@1195</code>-এর জায়গায় কাঙ্ক্ষিত PPPoE Username বসাবে। নির্দিষ্ট Username দিয়ে Filter করলে অপ্রাসঙ্গিক User-এর Log কম আসবে।</div>
+ </section>
+
+ <section class="card">
+  <h2>৫. PPP / PPPoE Log সংরক্ষণের Rule</h2>
+  <pre><code>/system logging add topics=ppp,pppoe,error action=memory</code><button class="copy" onclick="copyCode(this)">কপি</button></pre>
+  <div class="note">RouterOS Version ও উপলভ্য Topics অনুযায়ী Topic নাম/সমন্বয় যাচাই করবে। আগে <code>/system logging add</code> দেওয়ার আগে <code>/system logging print</code> দিয়ে বর্তমান Rule দেখে নাও।</div>
+ </section>
+
+ <section class="card">
+  <h2>৬. দরকারি Log Filtering Cheat Sheet</h2>
+  <table>
+   <thead><tr><th>কাজ</th><th>কমান্ড</th></tr></thead>
+   <tbody>
+    <tr><td>PPP Log</td><td><code>/log print where topics~"ppp"</code></td></tr>
+    <tr><td>Error Log</td><td><code>/log print where topics~"error"</code></td></tr>
+    <tr><td>Warning Log</td><td><code>/log print where topics~"warning"</code></td></tr>
+    <tr><td>Critical Log</td><td><code>/log print where topics~"critical"</code></td></tr>
+    <tr><td>DHCP Log</td><td><code>/log print where topics~"dhcp"</code></td></tr>
+    <tr><td>Firewall Log</td><td><code>/log print where topics~"firewall"</code></td></tr>
+    <tr><td>নির্দিষ্ট IP / Keyword</td><td><code>/log print where message~"192.168.1.1"</code></td></tr>
+   </tbody>
+  </table>
+ </section>
+
+ <section class="card">
+  <h2>৭. NOC Troubleshooting-এর গুরুত্বপূর্ণ বিষয়</h2>
+  <ul>
+   <li>কোনো নির্দিষ্ট ধরনের Log না এলে সংশ্লিষ্ট Logging Rule চালু আছে কি না পরীক্ষা করো।</li>
+   <li>Firewall-এর Packet Log দেখতে সংশ্লিষ্ট Firewall Rule-এ <code>log=yes</code> থাকতে হবে।</li>
+   <li>Router-এর Date/Time ভুল হলে Log-এর Timestamp বিশ্লেষণে সমস্যা হতে পারে।</li>
+   <li>Memory Log সীমিত; দীর্ঘমেয়াদি Audit ও Troubleshooting-এর জন্য Remote Syslog Server ব্যবহার করো।</li>
+   <li>Production Router-এ নতুন Logging Rule যোগ করার আগে CPU, RAM ও Log Volume বিবেচনা করো।</li>
+  </ul>
+ </section>
+ <footer>Personal NOC Notes • MikroTik RouterOS • প্রয়োজন অনুযায়ী RouterOS Version-এ Command যাচাই করবে</footer>
+</main>
+<script>
+function copyCode(btn){
+ const code=btn.parentElement.querySelector('code').innerText;
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(code).then(()=>{btn.textContent='কপি হয়েছে ✓';setTimeout(()=>btn.textContent='কপি',1400)});
+ }else{
+  const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
+  btn.textContent='কপি হয়েছে ✓';setTimeout(()=>btn.textContent='কপি',1400);
+ }
+}
+</script>
+</body>
+</html>
+
+
