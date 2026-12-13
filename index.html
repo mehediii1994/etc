@@ -986,6 +986,10 @@ switchport mode dot1q-tunnel-uplink
          <li>MA5683T(config)#save </li>
          </ul>
          <h1>ALL About MK</h1>
+         <p class="x">Log search spacific user list</p>
+         <pre>
+            /log print where message~"jno_"
+         </pre>
          <p class="x">Dynamic Vlan create</p>
          <ul class="y">
             <li>for N from=5 to=10 do={interface/vlan/add name=("vlan"$N) vlan-id=$N interface=ether3}</li>
