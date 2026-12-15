@@ -43,6 +43,7 @@ h1{font-size:25px;border-bottom:3px solid var(--ac);padding-bottom:8px}h2{font-s
 <a href="#s26">MikroTik Router Monitoring + Telegram Alert</a>
 <a href="#s27">CMD Color &amp; Continuous Ping Monitoring</a>
 <a href="#s28">📡 MikroTik Log Monitoring &amp; Troubleshooting</a>
+<a href="#mikrotik-noc">MikroTik NOC Handbook</a>
 </nav></aside>
 <main><p id="none" hidden>কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।</p><section id="s0"><h1>দ্রুত রেফারেন্স</h1>
 <h2 class="x">Error Messages</h2>
@@ -829,23 +830,9 @@ MA5683T(config)#save</pre></div></section>
 <ul class="y">/interface pppoe-client</ul>
 <ul class="y">add disabled=no interface=ether1 user=me password=123 \</ul>
 <ul class="y">add-default-route=yes use-peer-dns=yes</ul>
-
 <li>NAT Configuration</li>
 <ul class="y"></ul>/ip firewall nat</ul>
 <div class="cmd"><button type="button">কপি</button><pre>add chain=srcnat out-interface=ether1 action=masquerade</pre></div>
-
-
-<h2 class="x">Getting Active user list by cmd in Mikrotik router</h2>
-<ul class="y">
-<li>Getting Active user list by cmd in Mikrotik router</li>
-<ul class="y">/ppp active print where name~"^jno_"</ul>
-
-
-
-
-
-
-
 <h2 class="x">Port Forwarding</h2>
 <ul class="y">
 <li>Port Forwarding</li>
@@ -3551,6 +3538,204 @@ set logical-systems NIX-RT policy-options policy-statement BOSURHAT-BROADBAND-BD
 <li>Production Router-এ নতুন Logging Rule যোগ করার আগে CPU, RAM ও Log Volume বিবেচনা করো।</li>
 </ul>
 <p>Personal NOC Notes • MikroTik RouterOS • প্রয়োজন অনুযায়ী RouterOS Version-এ Command যাচাই করবে</p></section>
+<section id="mikrotik-noc"><h1>MikroTik NOC Troubleshooting Handbook</h1>
+<p>ISP / NOC Engineer-এর দৈনন্দিন troubleshooting command reference — RouterOS v6 ও v7</p>
+<span id="mt-basic"></span>
+<h2>1. Basic Router Information</h2>
+<p>Router identity, model, uptime, CPU, RAM এবং RouterOS version দেখার জন্য।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/system identity print
+/system resource print
+/system routerboard print
+/system package print
+/system clock print
+/system license print</pre></div>
+<span id="mt-interface"></span>
+<h2>2. Interface Troubleshooting</h2>
+<p>Interface UP/DOWN, link speed, duplex, traffic এবং Ethernet error যাচাই।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/interface print
+/interface ethernet print
+/interface ethernet monitor ether1 once
+/interface monitor-traffic ether1
+/interface ethernet print stats
+/interface ethernet reset-counters ether1</pre></div>
+<div class="note">reset-counters শুধু counter zero করে; troubleshooting evidence আগে সংরক্ষণ করে নাও।</div>
+<span id="mt-ping"></span>
+<h2>3. Ping ও Packet Loss</h2>
+<p>Latency, packet loss, source-specific ping এবং route path পরীক্ষা।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/ping 8.8.8.8 count=100
+/ping 1.1.1.1 count=100 interval=200ms
+/ping 8.8.8.8 src-address=YOUR-SOURCE-IP
+/tool traceroute 8.8.8.8
+/tool ping 8.8.8.8 count=100</pre></div>
+<div class="note">YOUR-SOURCE-IP-এর জায়গায় Router-এর বৈধ source IP বসাবে। Router থেকে ping ঠিক থাকলেও Client-এর Wi-Fi/LAN সমস্যা থাকতে পারে।</div>
+<span id="mt-pppoe"></span>
+<h2>4. PPPoE Client Troubleshooting</h2>
+<p>Active session, caller-id, IP, uptime এবং PPPoE interface পরীক্ষা।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/ppp active print
+/ppp active print detail
+/ppp active print where name="username"
+/ppp secret print
+/interface pppoe-server server print
+/interface print where type=pppoe-in
+/log print where message~"ppp"
+/log print where message~"disconnected"
+/log print where message~"authenticated"</pre></div>
+<h3>নির্দিষ্ট PPPoE interface traffic</h3>
+<div class="cmd"><button type="button">কপি</button><pre>/interface monitor-traffic "&lt;pppoe-username&gt;"</pre></div>
+<div class="note">Dynamic interface নাম Router-এর output থেকে হুবহু কপি করবে, যেমন &lt;pppoe-Alif.mk&gt;।</div>
+<span id="mt-bandwidth"></span>
+<h2>5. Bandwidth Hang / Slow Internet</h2>
+<p>Client traffic, Queue limit/drop, bandwidth utilization এবং CPU process পরীক্ষা।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/interface monitor-traffic ether1
+/interface monitor-traffic "&lt;pppoe-username&gt;"
+/queue simple print
+/queue simple print stats
+/queue tree print
+/queue tree print stats
+/tool torch interface=ether1
+/tool profile</pre></div>
+<span id="mt-highping"></span>
+<h2>6. High Ping / Intermittent Ping</h2>
+<p>Client-to-gateway এবং Client-to-internet ping পাশাপাশি চালিয়ে সমস্যা কোন অংশে তা আলাদা করো।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/ping 10.50.1.197 count=100 interval=200ms
+/ping 1.1.1.1 count=100 interval=200ms
+/tool traceroute 1.1.1.1
+/tool torch interface=ether1
+/tool profile
+/interface ethernet print stats</pre></div>
+<h3>Client Windows CMD</h3>
+<div class="cmd"><button type="button">কপি</button><pre>ping 192.168.0.1 -t
+ping 1.1.1.1 -t
+tracert 1.1.1.1
+pathping 1.1.1.1</pre></div>
+<div class="note">192.168.0.1-এর জায়গায় Client-এর TP-Link/router gateway IP বসাবে। Wi-Fi বনাম LAN cable test করলে wireless issue আলাদা করা সহজ হয়।</div>
+<span id="mt-firewall"></span>
+<h2>7. Firewall / NAT Troubleshooting</h2>
+<p>Filter/NAT rule counter, connection tracking এবং address-list পরীক্ষা।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/ip firewall filter print stats
+/ip firewall nat print stats
+/ip firewall raw print stats
+/ip firewall connection print count-only
+/ip firewall connection print
+/ip firewall address-list print</pre></div>
+<span id="mt-routing"></span>
+<h2>8. Routing Troubleshooting</h2>
+<p>Active route, route detail, routing table এবং policy rule পরীক্ষা।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/ip route print
+/ip route print detail
+/ip route print where active
+/ip route check 8.8.8.8
+/routing table print
+/routing rule print
+/routing route print detail</pre></div>
+<div class="note">RouterOS v7-এর নতুন routing menu-এর কমান্ডগুলো v6-এ একইভাবে কাজ নাও করতে পারে।</div>
+<span id="mt-bgp"></span>
+<h2>9. BGP Troubleshooting</h2>
+<h3>RouterOS v7</h3>
+<div class="cmd"><button type="button">কপি</button><pre>/routing bgp connection print
+/routing bgp session print
+/routing bgp advertisements print
+/routing bgp advertisements print detail
+/routing route print where bgp
+/log print where message~"bgp"</pre></div>
+<h3>RouterOS v6</h3>
+<div class="cmd"><button type="button">কপি</button><pre>/routing bgp peer print status
+/routing bgp peer print detail
+/routing bgp advertisements print
+/ip route print where bgp
+/log print where message~"bgp"</pre></div>
+<span id="mt-ospf"></span>
+<h2>10. OSPF Troubleshooting</h2>
+<h3>RouterOS v6</h3>
+<div class="cmd"><button type="button">কপি</button><pre>/routing ospf neighbor print
+/routing ospf interface print
+/routing ospf network print
+/routing ospf route print
+/log print where message~"ospf"</pre></div>
+<h3>RouterOS v7</h3>
+<div class="cmd"><button type="button">কপি</button><pre>/routing ospf neighbor print detail
+/routing ospf interface-template print
+/routing route print where ospf</pre></div>
+<span id="mt-vlan"></span>
+<h2>11. VLAN Troubleshooting</h2>
+<p>VLAN ID, Bridge VLAN filtering, tagged/untagged membership এবং MAC learning যাচাই।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/interface vlan print
+/interface bridge print
+/interface bridge port print
+/interface bridge vlan print
+/interface bridge host print
+/interface bridge monitor bridge1</pre></div>
+<span id="mt-dhcp"></span>
+<h2>12. DHCP Troubleshooting</h2>
+<div class="cmd"><button type="button">কপি</button><pre>/ip dhcp-server print
+/ip dhcp-server lease print
+/ip dhcp-server lease print detail
+/ip dhcp-server network print
+/ip pool print
+/ip dhcp-server alert print</pre></div>
+<span id="mt-dns"></span>
+<h2>13. DNS Troubleshooting</h2>
+<div class="cmd"><button type="button">কপি</button><pre>/ip dns print
+/ip dns cache print
+/ip dns cache flush
+/resolve google.com
+/ping google.com count=10</pre></div>
+<div class="note">cache flush DNS cache মুছে দেয়। সাধারণ troubleshooting-এ আগে /resolve দিয়ে পরীক্ষা করো।</div>
+<span id="mt-system"></span>
+<h2>14. CPU / RAM / Router Hang</h2>
+<div class="cmd"><button type="button">কপি</button><pre>/system resource print
+/tool profile
+/system resource irq print
+/system health print
+/log print</pre></div>
+<span id="mt-lacp"></span>
+<h2>15. LACP / Bonding Troubleshooting</h2>
+<div class="cmd"><button type="button">কপি</button><pre>/interface bonding print
+/interface bonding monitor bonding1
+/interface bonding slaves print
+/interface print stats
+/interface ethernet monitor ether1 once</pre></div>
+<span id="mt-sniffer"></span>
+<h2>16. Sniffer / Packet Capture</h2>
+<p>নির্দিষ্ট interface, Client IP বা ICMP packet-এর flow পর্যবেক্ষণ।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/tool sniffer quick interface=ether1
+/tool sniffer quick ip-address=10.50.1.197/32
+/tool sniffer quick interface=ether1 ip-protocol=icmp
+/tool sniffer print</pre></div>
+<div class="note">Sniffer/Torch-এ sensitive customer traffic দেখা যেতে পারে। প্রয়োজনীয় সময় ও নির্দিষ্ট filter ব্যবহার করো।</div>
+<span id="mt-logs"></span>
+<h2>17. Log / History / System Events</h2>
+<div class="cmd"><button type="button">কপি</button><pre>/log print
+/log print follow
+/log print where topics~"error"
+/log print where topics~"warning"
+/system history print</pre></div>
+<div class="note">/system history মূলত configuration change-এর undo/redo history; সব terminal command-এর পূর্ণ history নয়।</div>
+<span id="mt-top15"></span>
+<h2>⭐ NOC-এর সবচেয়ে জরুরি ১৫টি কমান্ড</h2>
+<p>দ্রুত প্রাথমিক health-check ও troubleshooting-এর জন্য।</p>
+<div class="cmd"><button type="button">কপি</button><pre>/system resource print
+/interface print
+/interface print stats
+/interface monitor-traffic ether1
+/ping 8.8.8.8 count=100
+/tool traceroute 8.8.8.8
+/ppp active print detail
+/queue simple print stats
+/ip route print where active
+/ip firewall filter print stats
+/ip firewall connection print count-only
+/tool torch interface=ether1
+/tool profile
+/log print
+/system history print</pre></div>
+<span id="mt-workflow"></span>
+<h2>18. Recommended NOC Troubleshooting Flow</h2>
+<p>Evidence সংগ্রহ করে ধাপে ধাপে fault isolation করো।</p>
+<div class="scroll"><table><tr><th>ধাপ</th><th>কী দেখবেন</th></tr><tr><td>1. Physical Interface</td><td>Link state, speed, duplex, errors</td></tr><tr><td>2. PPPoE / Client</td><td>Session, uptime, IP, MTU</td></tr><tr><td>3. Traffic / Queue</td><td>RX/TX, queue drops, Torch</td></tr><tr><td>4. Routing / Firewall</td><td>Route, NAT, filter, BGP</td></tr><tr><td>5. Packet Analysis</td><td>Sniffer, ICMP, TCP, UDP</td></tr></table></div>
+<div class="note">সতর্কতা: প্রথমেই Firewall, Queue, BGP বা Routing configuration পরিবর্তন করবে না। আগে print, stats, monitor ও sniffer দিয়ে evidence সংগ্রহ করো। Configuration পরিবর্তনের আগে impact বুঝে নাও।</div>
+<p>📘 MikroTik NOC Troubleshooting Handbook · Command reference only. RouterOS version ও device configuration অনুযায়ী command availability যাচাই করে ব্যবহার করবে।</p>
+</section>
 </main><script>
 document.addEventListener('click',function(e){var b=e.target.closest('.cmd button');if(!b)return;var t=b.nextElementSibling.textContent;
 function ok(){b.textContent='কপি হয়েছে';setTimeout(function(){b.textContent='কপি'},1300)}
