@@ -779,6 +779,12 @@ MA5683T(config)#display mac-address ont 0/1/0 5
 MA5683T(config)#display ont info summary 0/1/0
 MA5683T(config)#save</pre></div></section>
 <section id="s9"><h1>ALL About MK</h1>
+  <h2 class="x">DNS Forwording</h2>
+  <div class="cmd"><button type="button">কপি</button><pre>
+/ip firewall nat
+add action=dst-nat chain=dstnat comment=DNS dst-port=53 protocol=udp to-addresses=103.109.56.100 to-ports=53
+add action=dst-nat chain=dstnat comment=DNS dst-port=53 protocol=tcp to-addresses=103.109.56.100 to-ports=53
+         </pre></div>
 <h2 class="x">Log search spacific user list</h2>
 <div class="cmd"><button type="button">কপি</button><pre>
             /log print where message~"jno_"
